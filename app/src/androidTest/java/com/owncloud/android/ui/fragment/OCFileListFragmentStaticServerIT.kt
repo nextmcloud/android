@@ -401,13 +401,17 @@ class OCFileListFragmentStaticServerIT : AbstractIT() {
 
             testFolder.richWorkspace = " "
             activity.storageManager.saveFile(testFolder)
-            adapter.swapDirectory(user, testFolder, activity.storageManager, FileListScope.ALL, "")
+            adapter.swapDirectory(user, testFolder, activity.storageManager, FileListScope.ALL, "",
+                showOnlyFolder = false,
+                hideEncryptedFolder = false)
 
             Assert.assertFalse(adapter.shouldShowHeader())
 
             testFolder.richWorkspace = null
             activity.storageManager.saveFile(testFolder)
-            adapter.swapDirectory(user, testFolder, activity.storageManager, FileListScope.ALL, "")
+            adapter.swapDirectory(user, testFolder, activity.storageManager, FileListScope.ALL, "",
+                showOnlyFolder = false,
+                hideEncryptedFolder = false)
             Assert.assertFalse(adapter.shouldShowHeader())
 
             EspressoIdlingResource.increment()
