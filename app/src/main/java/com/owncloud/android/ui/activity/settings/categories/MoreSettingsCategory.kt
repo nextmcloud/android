@@ -12,7 +12,6 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import com.nextcloud.client.logger.ui.LogsActivity
-import com.nextcloud.client.utils.IntentUtil
 import com.nextcloud.utils.SnackbarUtil
 import com.nextcloud.utils.mdm.MDMConfig
 import com.owncloud.android.R
@@ -24,6 +23,7 @@ import com.owncloud.android.ui.activity.ContactsPreferenceActivity
 import com.owncloud.android.ui.activity.settings.DavX5Launcher
 import com.owncloud.android.ui.activity.settings.util.bindOrRemove
 import com.owncloud.android.ui.activity.settings.util.findThemedCategory
+import com.owncloud.android.ui.activity.settings.util.findThemedPreference
 import com.owncloud.android.ui.activity.settings.util.setOnClickAction
 import com.owncloud.android.ui.activity.settings.util.startExternalSiteWebView
 import com.owncloud.android.utils.MimeType
@@ -42,26 +42,24 @@ class MoreSettingsCategory(
         val category = fragment.findThemedCategory(CATEGORY_KEY, viewThemeUtils) ?: return
 
         category.bindOrRemove(
-            fragment.findPreference<Preference>(CALENDAR_CONTACTS_KEY),
+            fragment.findThemedPreference(CALENDAR_CONTACTS_KEY, viewThemeUtils),
             isEnabled(R.bool.davdroid_integration_enabled)
         ) { launchDavX5Login() }
 
         setupBackupPreference()
 
-        category.bindOrRemove(fragment.findPreference<Preference>(HELP_KEY), isEnabled(R.bool.help_enabled)) {
-            IntentUtil.startLinkIntent(activity, R.string.url_help)
-        }
-
-        category.bindOrRemove(fragment.findPreference<Preference>(RECOMMEND_KEY), isEnabled(R.bool.recommend_enabled)) {
+        category.bindOrRemove(
+            fragment.findThemedPreference(RECOMMEND_KEY, viewThemeUtils),
+            isEnabled(R.bool.recommend_enabled)
+        ) {
             recommendApp()
         }
 
-        category.bindOrRemove(fragment.findPreference<Preference>(LOGGER_KEY), MDMConfig.isLogEnabled(activity)) {
+        category.bindOrRemove(
+            fragment.findThemedPreference(LOGGER_KEY, viewThemeUtils),
+            MDMConfig.isLogEnabled(activity)
+        ) {
             activity.startActivity(Intent(activity.applicationContext, LogsActivity::class.java))
-        }
-
-        category.bindOrRemove(fragment.findPreference<Preference>(IMPRINT_KEY), isEnabled(R.bool.imprint_enabled)) {
-            IntentUtil.startLinkIntent(activity, R.string.url_imprint)
         }
 
         loadExternalSettingLinks(category)
@@ -84,12 +82,12 @@ class MoreSettingsCategory(
     }
 
     private fun setupBackupPreference() {
-        val backup = fragment.findPreference<Preference>(BACKUP_KEY) ?: return
+        // NMC Customization
+        val backup =
+            fragment.findThemedPreference(BACKUP_KEY, viewThemeUtils, activity.getString(R.string.actionbar_contacts))
+                ?: return
         val showCalendarBackup = isEnabled(R.bool.show_calendar_backup)
 
-        backup.title = activity.getString(
-            if (showCalendarBackup) R.string.backup_title else R.string.contact_backup_title
-        )
         backup.summary = activity.getString(
             if (showCalendarBackup) R.string.prefs_daily_backup_summary else R.string.prefs_daily_contact_backup_summary
         )
@@ -123,7 +121,7 @@ class MoreSettingsCategory(
 
     private fun addExternalLinkPreference(category: PreferenceCategory, link: ExternalLink) {
         val linkKey = link.id.toString()
-        if (fragment.findPreference<Preference>(linkKey) != null) return
+        if (fragment.findThemedPreference(linkKey, viewThemeUtils) != null) return
 
         val preference = Preference(activity).apply {
             title = link.name
@@ -139,9 +137,7 @@ class MoreSettingsCategory(
         private const val CATEGORY_KEY = "more"
         private const val CALENDAR_CONTACTS_KEY = "calendar_contacts"
         private const val BACKUP_KEY = "backup"
-        private const val HELP_KEY = "help"
         private const val RECOMMEND_KEY = "recommend"
         private const val LOGGER_KEY = "logger"
-        private const val IMPRINT_KEY = "imprint"
     }
 }

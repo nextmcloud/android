@@ -7,12 +7,12 @@
 package com.owncloud.android.ui.activity.settings.categories
 
 import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
 import com.nextcloud.client.preferences.AppPreferences
 import com.owncloud.android.R
 import com.owncloud.android.ui.activity.settings.AppLockSettings
 import com.owncloud.android.ui.activity.settings.util.bindOrRemove
 import com.owncloud.android.ui.activity.settings.util.findThemedCategory
+import com.owncloud.android.ui.activity.settings.util.findThemedTwoStatePreference
 import com.owncloud.android.utils.theme.ViewThemeUtils
 
 class DetailsSettingsCategory(
@@ -28,10 +28,10 @@ class DetailsSettingsCategory(
         val isLockAvailable = resources.getBoolean(R.bool.passcode_enabled) ||
             resources.getBoolean(R.bool.device_credentials_enabled)
 
-        appLockSettings.setup(category, isLockAvailable)
+        appLockSettings.setup(category, viewThemeUtils, isLockAvailable)
 
         category.bindOrRemove(
-            fragment.findPreference<TwoStatePreference>(SHOW_ECOSYSTEM_APPS_KEY),
+            fragment.findThemedTwoStatePreference(SHOW_ECOSYSTEM_APPS_KEY, viewThemeUtils),
             !resources.getBoolean(R.bool.is_branded_client)
         ) { preferences.setShowEcosystemApps(it.isChecked) }
 

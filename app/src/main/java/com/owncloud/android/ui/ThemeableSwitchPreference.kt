@@ -8,9 +8,11 @@
 package com.owncloud.android.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.util.AttributeSet
 import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
+import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.owncloud.android.MainApp
 import com.owncloud.android.R
@@ -36,7 +38,66 @@ class ThemeableSwitchPreference : SwitchPreferenceCompat {
         super.onBindViewHolder(holder)
 
         val switchWidget = holder.findViewById(R.id.switch_widget) as? MaterialSwitch ?: return
+
+        // NMC Customization
+        // region start
+        val states = arrayOf<IntArray?>(
+            intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked),  // enabled and checked
+            intArrayOf(android.R.attr.state_enabled, -android.R.attr.state_checked),  // enabled and unchecked
+            intArrayOf(-android.R.attr.state_enabled) // disabled
+        )
+
+        val thumbColorCheckedEnabled = ResourcesCompat.getColor(
+            switchWidget.context.resources,
+            R.color.switch_thumb_checked_enabled,
+            switchWidget.context.theme
+        )
+        val thumbColorUncheckedEnabled = ResourcesCompat.getColor(
+            switchWidget.context.resources,
+            R.color.switch_thumb_unchecked_enabled,
+            switchWidget.context.theme
+        )
+        val thumbColorDisabled =
+            ResourcesCompat.getColor(
+                switchWidget.context.resources,
+                R.color.switch_thumb_disabled,
+                switchWidget.context.theme
+            )
+
+        val thumbColors = intArrayOf(
+            thumbColorCheckedEnabled,
+            thumbColorUncheckedEnabled,
+            thumbColorDisabled
+        )
+
+        val thumbColorStateList = ColorStateList(states, thumbColors)
+
+        val trackColorCheckedEnabled = ResourcesCompat.getColor(
+            switchWidget.context.resources,
+            R.color.switch_track_checked_enabled,
+            switchWidget.context.theme
+        )
+        val trackColorUncheckedEnabled = ResourcesCompat.getColor(
+            switchWidget.context.resources,
+            R.color.switch_track_unchecked_enabled,
+            switchWidget.context.theme
+        )
+        val trackColorDisabled = ResourcesCompat.getColor(
+            switchWidget.context.resources,
+            R.color.switch_track_disabled,
+            switchWidget.context.theme
+        )
+
+        val trackColors = intArrayOf(
+            trackColorCheckedEnabled,
+            trackColorUncheckedEnabled,
+            trackColorDisabled
+        )
+        val trackColorStateList = ColorStateList(states, trackColors)
+        // region end
+
         switchWidget.isChecked = isChecked
-        viewThemeUtils.material.colorMaterialSwitch(switchWidget)
+        switchWidget.thumbTintList = thumbColorStateList
+        switchWidget.trackTintList = trackColorStateList
     }
 }
