@@ -21,6 +21,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.nextcloud.client.di.ViewModelFactory
 import com.nextcloud.utils.SnackbarUtil
 import com.nextcloud.utils.extensions.collectWhenStarted
+import com.nmc.android.utils.SearchViewThemeUtils.themeSearchView
 import com.owncloud.android.R
 import com.owncloud.android.databinding.LogsActivityBinding
 import com.owncloud.android.ui.activity.ToolbarActivity
@@ -81,7 +82,8 @@ class LogsActivity : ToolbarActivity() {
 
         (menu.findItem(R.id.action_search).actionView as SearchView).apply {
             setOnQueryTextListener(searchBoxListener)
-            viewThemeUtils.androidx.themeToolbarSearchView(this)
+            //NMC customization
+            themeSearchView(this@LogsActivity, this)
         }
         return super.onCreateOptionsMenu(menu)
     }
