@@ -13,6 +13,7 @@ import android.content.ContentResolver
 import androidx.annotation.StringRes
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nextcloud.client.account.User
+import com.nmc.android.utils.DialogThemeUtils
 import com.owncloud.android.MainApp
 import com.owncloud.android.R
 import com.owncloud.android.lib.common.utils.Log_OC
@@ -71,7 +72,9 @@ class StorageMigration(
                 startMigration(moveFiles = true)
             }
 
-        viewThemeUtils.dialog.colorMaterialAlertDialogBackground(activity, builder)
+        // NMC customization: customize dialog bg color
+        DialogThemeUtils.colorMaterialAlertDialogBackground(activity, builder)
+
         builder.create().show()
     }
 
@@ -199,7 +202,8 @@ class StorageMigration(
                 listener.onStorageMigrationFinished(targetStoragePath, true)
             }
 
-        viewThemeUtils.dialog.colorMaterialAlertDialogBackground(activity, builder)
+        // NMC customization: customize dialog bg color
+        DialogThemeUtils.colorMaterialAlertDialogBackground(activity, builder)
         builder.create().show()
     }
 
