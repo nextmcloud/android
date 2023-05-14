@@ -10,13 +10,13 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.commit
 import com.nextcloud.client.di.Injectable
 import com.owncloud.android.R
 import com.owncloud.android.ui.activity.settings.SettingsFragment
 import com.owncloud.android.utils.theme.ViewThemeUtils
 import javax.inject.Inject
+import androidx.core.graphics.drawable.toDrawable
 
 class SettingsActivity :
     AppCompatActivity(),
@@ -57,8 +57,9 @@ class SettingsActivity :
         actionBar.setDisplayHomeAsUpEnabled(true)
         actionBar.setDisplayShowTitleEnabled(true)
 
-        val backIcon = ResourcesCompat.getDrawable(resources, R.drawable.ic_arrow_back, null) ?: return
-
-        viewThemeUtils.androidx.themeActionBar(this, actionBar, getString(R.string.actionbar_settings), backIcon)
+        // custom color for back arrow for NMC
+        viewThemeUtils.files.themeActionBar(this, actionBar, resources.getString(R.string.actionbar_settings))
+        // required for NMC
+        actionBar.setBackgroundDrawable(resources.getColor(R.color.bg_default, null).toDrawable())
     }
 }
