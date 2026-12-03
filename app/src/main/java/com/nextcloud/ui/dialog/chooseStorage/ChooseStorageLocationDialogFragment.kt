@@ -19,6 +19,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nextcloud.client.di.Injectable
 import com.nextcloud.client.preferences.AppPreferencesImpl
 import com.nextcloud.utils.HumanReadableFormatter
+import com.nmc.android.utils.CheckableThemeUtils
 import com.owncloud.android.R
 import com.owncloud.android.databinding.DialogDataStorageLocationBinding
 import com.owncloud.android.datastorage.DataStorageProvider
@@ -66,9 +67,7 @@ class ChooseStorageLocationDialogFragment :
         currentLocation = storageProvider.findStoragePoint(readStoragePath())
         restoreSelection(savedInstanceState)
 
-        viewThemeUtils.material.colorMaterialSwitch(binding.allowMediaIndexSwitch)
-        viewThemeUtils.platform.themeRadioButton(binding.storageInternalRadio)
-        viewThemeUtils.platform.themeRadioButton(binding.storageExternalRadio)
+        CheckableThemeUtils.tintSwitch(binding.allowMediaIndexSwitch)
 
         render()
         setupListeners()
