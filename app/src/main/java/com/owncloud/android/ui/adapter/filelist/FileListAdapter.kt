@@ -272,6 +272,8 @@ class FileListAdapter(
         storageManager: FileDataStorageManager,
         scope: FileListScope,
         mLimitToMimeType: String,
+        showOnlyFolder: Boolean,
+        hideEncryptedFolder: Boolean,
         onSwapped: () -> Unit
     ) {
         this.scope = scope
@@ -290,6 +292,8 @@ class FileListAdapter(
             adapterDataProvider,
             scope,
             mLimitToMimeType,
+            showOnlyFolder,
+            hideEncryptedFolder,
             preferences,
             accountUserId
         ) { newList, _ ->

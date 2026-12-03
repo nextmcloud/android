@@ -63,7 +63,7 @@ class OCFileListBottomSheetDialog(
         binding = FileListActionsBottomSheetFragmentBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        applyBranding()
+        checkTemplateVisibility()
         initCreatorContainer()
 
         if (!deviceInfo.hasCamera(context)) {
@@ -73,7 +73,6 @@ class OCFileListBottomSheetDialog(
         updateRichWorkspaceVisibility()
         setupClickListener()
         filterActionsForOfflineOperations()
-        checkCreateEncryptedFolderVisibility()
         hideUploadFilesIfAllFilesPermissionMissing()
     }
 
@@ -88,33 +87,42 @@ class OCFileListBottomSheetDialog(
         binding.menuUploadFromApp.text = context.getString(R.string.upload_files)
     }
 
-    private fun checkCreateEncryptedFolderVisibility() {
-        fileActivity.capabilities.ifPresent { capabilities ->
-            binding.menuEncryptedMkdir.setVisibleIf(!file.isEncrypted && capabilities.endToEndEncryption.isTrue)
+    private fun checkTemplateVisibility() {
+        val optionalCapability = fileActivity.capabilities
+        if (optionalCapability.isEmpty) {
+            return
         }
-    }
 
-    private fun applyBranding() = with(binding) {
-        val textColor = ContextCompat.getColor(context, R.color.text_color)
-        val menuItems = listOf(
-            menuUploadFiles,
-            menuUploadFromApp,
-            menuDirectCameraUpload,
-            menuScanDocUpload,
-            menuMkdir,
-            menuEncryptedMkdir,
-            menuCreateRichWorkspace,
-            menuMoreDocuments
-        )
-
-        menuItems.forEach {
-            viewThemeUtils.material.colorMaterialButtonContent(it, ColorRole.PRIMARY)
-            it.setTextColor(textColor)
+        if (optionalCapability.get().endToEndEncryption.isTrue) {
+            // NMC-4348 fix
+            // show encrypted folder option for root and e2ee folder
+            binding.menuEncryptedMkdir.visibility =
+                if (file.isEncrypted || file.isRootDirectory)
+                    View.VISIBLE
+                else
+                    View.GONE
+            // for e2ee folder don't show normal folder option
+            if (file.isEncrypted) {
+                binding.menuMkdir.visibility = View.GONE
+            }
+        } else {
+            binding.menuEncryptedMkdir.visibility = View.GONE
         }
-        viewThemeUtils.material.colorMaterialButtonContent(menuBack, ColorRole.PRIMARY)
-        viewThemeUtils.platform.tintDrawable(context, menuMoreDocumentsExpand.drawable, ColorRole.PRIMARY)
 
-        viewThemeUtils.platform.colorViewBackground(bottomSheet, ColorRole.SURFACE)
+        if (file.isEncrypted) {
+            return
+        }
+
+        val capability = optionalCapability.get()
+        if (!capability.isTemplateAvailable()) {
+            return
+        }
+
+        binding.run {
+            menuNewDocument.visibility = View.VISIBLE
+            menuNewSpreadsheet.visibility = View.VISIBLE
+            menuNewPresentation.visibility = View.VISIBLE
+        }
     }
 
     private fun initCreatorContainer() {
