@@ -6,13 +6,13 @@
  */
 package com.owncloud.android.ui.activity.settings.categories
 
-import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
 import com.nextcloud.client.account.User
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.ArbitraryDataProvider
 import com.owncloud.android.ui.activity.settings.util.findThemedCategory
+import com.owncloud.android.ui.activity.settings.util.findThemedPreference
+import com.owncloud.android.ui.activity.settings.util.findThemedTwoStatePreference
 import com.owncloud.android.ui.activity.settings.util.setOnClickAction
 import com.owncloud.android.ui.activity.settings.util.startNavigatorScreen
 import com.owncloud.android.ui.navigation.NavigatorScreen
@@ -37,13 +37,13 @@ class AutoUploadSettingsCategory(
 
         setupUploadOnWifiPreference()
 
-        fragment.findPreference<Preference>(CONFIGURE_FOLDERS_KEY)?.setOnClickAction {
+        fragment.findThemedPreference(CONFIGURE_FOLDERS_KEY, viewThemeUtils)?.setOnClickAction {
             activity.startNavigatorScreen(NavigatorScreen.AutoUpload)
         }
     }
 
     private fun setupUploadOnWifiPreference() {
-        val uploadOnWifi = fragment.findPreference<TwoStatePreference>(UPLOAD_ON_WIFI_KEY) ?: return
+        val uploadOnWifi = fragment.findThemedTwoStatePreference(UPLOAD_ON_WIFI_KEY, viewThemeUtils) ?: return
         uploadOnWifi.isChecked = arbitraryDataProvider.getBooleanValue(user, SYNCED_FOLDER_LIGHT_UPLOAD_ON_WIFI)
 
         uploadOnWifi.setOnClickAction {

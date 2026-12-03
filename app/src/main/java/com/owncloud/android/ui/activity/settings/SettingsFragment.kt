@@ -10,7 +10,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.preference.PreferenceFragmentCompat
+import androidx.recyclerview.widget.DividerItemDecoration
 import com.nextcloud.client.account.UserAccountManager
 import com.nextcloud.client.di.ApplicationScope
 import com.nextcloud.client.di.Injectable
@@ -20,14 +22,16 @@ import com.nextcloud.client.preferences.AppPreferences
 import com.nextcloud.repository.ClientRepository
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.ArbitraryDataProvider
-import com.owncloud.android.ui.activity.settings.categories.AboutSettingsCategory
+import com.owncloud.android.ui.activity.settings.categories.AccountInfoSettingsCategory
 import com.owncloud.android.ui.activity.settings.categories.AutoUploadSettingsCategory
+import com.owncloud.android.ui.activity.settings.categories.DataPrivacySettingsCategory
 import com.owncloud.android.ui.activity.settings.categories.DetailsSettingsCategory
-import com.owncloud.android.ui.activity.settings.categories.DevSettingsCategory
 import com.owncloud.android.ui.activity.settings.categories.E2ESettingsCategory
 import com.owncloud.android.ui.activity.settings.categories.FilesSettingsCategory
 import com.owncloud.android.ui.activity.settings.categories.GeneralSettingsCategory
+import com.owncloud.android.ui.activity.settings.categories.InfoSettingsCategory
 import com.owncloud.android.ui.activity.settings.categories.MoreSettingsCategory
+import com.owncloud.android.ui.activity.settings.categories.ServiceSettingsCategory
 import com.owncloud.android.ui.activity.settings.categories.SettingsCategory
 import com.owncloud.android.ui.activity.settings.categories.SyncSettingsCategory
 import com.owncloud.android.utils.theme.ViewThemeUtils
@@ -73,10 +77,14 @@ class SettingsFragment :
         val user = accountManager.user
         val davX5Launcher = DavX5Launcher(this, user, clientRepository)
         appLockSettings = AppLockSettings(this, preferences, savedInstanceState)
-        e2eCategory = E2ESettingsCategory(this, user, arbitraryDataProvider, connectivityService, clientFactory)
+        e2eCategory = E2ESettingsCategory(
+            this, user, arbitraryDataProvider, connectivityService, viewThemeUtils,
+            clientFactory
+        )
         moreCategory = MoreSettingsCategory(this, viewThemeUtils, davX5Launcher)
 
         val categories: List<SettingsCategory> = listOf(
+            AccountInfoSettingsCategory(this, user, viewThemeUtils),
             GeneralSettingsCategory(this, user, preferences, viewThemeUtils, appScope),
             AutoUploadSettingsCategory(this, user, arbitraryDataProvider, viewThemeUtils),
             FilesSettingsCategory(this, preferences, viewThemeUtils),
@@ -84,8 +92,9 @@ class SettingsFragment :
             SyncSettingsCategory(this, viewThemeUtils),
             moreCategory,
             e2eCategory,
-            AboutSettingsCategory(this, viewThemeUtils),
-            DevSettingsCategory(this, viewThemeUtils)
+            DataPrivacySettingsCategory(this, viewThemeUtils),
+            ServiceSettingsCategory(this, viewThemeUtils),
+            InfoSettingsCategory(this, viewThemeUtils)
         )
 
         davX5Launcher.loadServerBaseUri()
@@ -97,6 +106,11 @@ class SettingsFragment :
         super.onViewCreated(view, savedInstanceState)
 
         listView.fitsSystemWindows = true
+        ResourcesCompat.getDrawable(resources, R.drawable.item_divider, null)?.let { drawable ->
+            val divider = DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL)
+            divider.setDrawable(drawable)
+            listView.addItemDecoration(divider)
+        }
         listView.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg_default))
     }
 

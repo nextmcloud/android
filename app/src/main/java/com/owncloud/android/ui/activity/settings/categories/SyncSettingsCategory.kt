@@ -6,13 +6,13 @@
  */
 package com.owncloud.android.ui.activity.settings.categories
 
-import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import com.nextcloud.utils.extensions.createAllFilesAccessSettingsIntent
 import com.owncloud.android.R
 import com.owncloud.android.ui.activity.settings.util.bindOrRemove
 import com.owncloud.android.ui.activity.settings.util.findThemedCategory
+import com.owncloud.android.ui.activity.settings.util.findThemedPreference
 import com.owncloud.android.ui.activity.settings.util.registerForResult
 import com.owncloud.android.ui.activity.settings.util.setOnClickAction
 import com.owncloud.android.ui.activity.settings.util.startNavigatorScreen
@@ -30,25 +30,21 @@ class SyncSettingsCategory(private val fragment: PreferenceFragmentCompat, priva
         val category = fragment.findThemedCategory(CATEGORY_KEY, viewThemeUtils) ?: return
 
         category.bindOrRemove(
-            fragment.findPreference<Preference>(AUTO_UPLOAD_KEY),
+            fragment.findThemedPreference(AUTO_UPLOAD_KEY, viewThemeUtils),
             !activity.resources.getBoolean(R.bool.syncedFolder_light)
         ) { activity.startNavigatorScreen(NavigatorScreen.AutoUpload) }
-
-        fragment.findPreference<Preference>(TWO_WAY_SYNC_KEY)?.setOnClickAction {
-            activity.startNavigatorScreen(NavigatorScreen.InternalTwoWaySync)
-        }
 
         setupAllFilesAccessPreference(category)
     }
 
     private fun refreshAllFilesAccessPreference() {
-        val category = fragment.findPreference<PreferenceCategory>(CATEGORY_KEY) ?: return
+        val category = fragment.findThemedCategory(CATEGORY_KEY, viewThemeUtils) ?: return
 
         setupAllFilesAccessPreference(category)
     }
 
     private fun setupAllFilesAccessPreference(category: PreferenceCategory) {
-        val allFilesAccess = fragment.findPreference<Preference>(ALL_FILES_ACCESS_KEY) ?: return
+        val allFilesAccess = fragment.findThemedPreference(ALL_FILES_ACCESS_KEY, viewThemeUtils) ?: return
 
         if (PermissionUtil.checkAllFilesAccess()) {
             category.removePreference(allFilesAccess)
@@ -64,7 +60,6 @@ class SyncSettingsCategory(private val fragment: PreferenceFragmentCompat, priva
     companion object {
         private const val CATEGORY_KEY = "sync"
         private const val AUTO_UPLOAD_KEY = "syncedFolders"
-        private const val TWO_WAY_SYNC_KEY = "internal_two_way_sync"
         private const val ALL_FILES_ACCESS_KEY = "allFilesAccess"
     }
 }
