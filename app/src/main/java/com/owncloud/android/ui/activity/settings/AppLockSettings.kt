@@ -25,12 +25,14 @@ import com.owncloud.android.providers.documentstorage.DocumentsStorageProvider
 import com.owncloud.android.ui.activity.PassCodeActivity
 import com.owncloud.android.ui.activity.RequestCredentialsActivity
 import com.owncloud.android.ui.activity.settings.util.bindOrRemove
+import com.owncloud.android.ui.activity.settings.util.findThemedPreference
 import com.owncloud.android.ui.activity.settings.util.isCredentialCheckSuccessful
 import com.owncloud.android.ui.activity.settings.util.isOk
 import com.owncloud.android.ui.activity.settings.util.registerForResult
 import com.owncloud.android.ui.activity.settings.util.showIfAbsent
 import com.owncloud.android.ui.dialog.AppPassCodeDialog
 import com.owncloud.android.utils.DeviceCredentialUtils
+import com.owncloud.android.utils.theme.ViewThemeUtils
 
 class AppLockSettings(
     private val fragment: PreferenceFragmentCompat,
@@ -52,10 +54,11 @@ class AppLockSettings(
         }
     }
 
-    fun setup(category: PreferenceCategory, isLockAvailable: Boolean) {
-        lockPreference = category.bindOrRemove(category.findPreference<Preference>(PREFERENCE_LOCK), isLockAvailable) {
-            showLockSelectionDialog(dismissable = true)
-        }
+    fun setup(category: PreferenceCategory, viewThemeUtils: ViewThemeUtils, isLockAvailable: Boolean) {
+        lockPreference =
+            category.bindOrRemove(category.findThemedPreference(PREFERENCE_LOCK, viewThemeUtils), isLockAvailable) {
+                showLockSelectionDialog(dismissable = true)
+            }
 
         updateLockSummary(preferences.lockPreference)
     }

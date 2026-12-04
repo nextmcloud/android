@@ -10,6 +10,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.res.ResourcesCompat
+import com.nmc.android.ui.PrivacySettingsInterface
 import androidx.fragment.app.commit
 import com.nextcloud.client.di.Injectable
 import com.owncloud.android.R
@@ -24,6 +26,17 @@ class SettingsActivity :
 
     @Inject
     lateinit var viewThemeUtils: ViewThemeUtils
+
+    /**
+     * Things to note about both the branches.
+     * 1. nmc/1921-settings branch:
+     * --> interface won't be initialised
+     * -->  calling of interface method will be done here
+     * 2. nmc/1878-privacy
+     * --> interface will be initialised
+     * --> calling of interface method won't be done here
+     */
+    private var privacySettingsInterface: PrivacySettingsInterface? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

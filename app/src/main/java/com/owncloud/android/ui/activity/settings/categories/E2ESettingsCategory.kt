@@ -26,6 +26,8 @@ import com.owncloud.android.operations.e2e.E2EDeletionService
 import com.owncloud.android.ui.activity.RequestCredentialsActivity
 import com.owncloud.android.ui.activity.SetupEncryptionActivity
 import com.owncloud.android.ui.activity.settings.util.bindOrRemove
+import com.owncloud.android.ui.activity.settings.util.findThemedCategory
+import com.owncloud.android.ui.activity.settings.util.findThemedPreference
 import com.owncloud.android.ui.activity.settings.util.isCredentialCheckSuccessful
 import com.owncloud.android.ui.activity.settings.util.isOk
 import com.owncloud.android.ui.activity.settings.util.registerForResult
@@ -36,6 +38,7 @@ import com.owncloud.android.utils.ClipboardUtil
 import com.owncloud.android.utils.DeviceCredentialUtils
 import com.owncloud.android.utils.EncryptionUtils
 import com.owncloud.android.utils.theme.CapabilityUtils
+import com.owncloud.android.utils.theme.ViewThemeUtils
 import java.text.DateFormat
 
 @Suppress("TooManyFunctions")
@@ -44,6 +47,7 @@ class E2ESettingsCategory(
     private val user: User,
     private val arbitraryDataProvider: ArbitraryDataProvider,
     private val connectivityService: ConnectivityService,
+    private val viewThemeUtils: ViewThemeUtils,
     clientFactory: ClientFactory
 ) : SettingsCategory {
 
@@ -55,34 +59,34 @@ class E2ESettingsCategory(
     private val mnemonicLauncher = fragment.registerForResult { if (it.isOk) showMnemonic(it.data) }
 
     override fun setup() {
-        val category = fragment.findPreference<PreferenceCategory>(MORE_CATEGORY_KEY) ?: return
+        val category = fragment.findThemedCategory(MORE_CATEGORY_KEY, viewThemeUtils) ?: return
         val isSetUp = FileOperationsHelper.isEndToEndEncryptionSetup(activity, user)
         val keysExist = CapabilityUtils.getCapability(activity).endToEndEncryptionKeysExist
         val isDebugActionAvailable = BuildConfig.DEBUG && isSetUp
 
         category.bindOrRemove(
-            fragment.findPreference<Preference>(SETUP_E2E_KEY),
-            !isSetUp && !keysExist.isTrue && !keysExist.isUnknown
+            fragment.findThemedPreference(SETUP_E2E_KEY, viewThemeUtils),
+            !isSetUp && !keysExist.isTrue
         ) { runIfConnected(::startEncryptionSetup) }
 
         category.bindOrRemove(
-            fragment.findPreference<Preference>(SETUP_E2E_KEYS_EXIST_KEY),
+            fragment.findThemedPreference(SETUP_E2E_KEYS_EXIST_KEY, viewThemeUtils),
             keysExist.isTrue && !isSetUp
         ) { startEncryptionSetup() }
 
         setupMnemonicPreference(category)
 
-        category.bindOrRemove(fragment.findPreference<Preference>(REMOVE_E2E_KEY), isSetUp) {
+        category.bindOrRemove(fragment.findThemedPreference(REMOVE_E2E_KEY, viewThemeUtils), isSetUp) {
             showRemoveE2EDialog(category)
         }
 
         category.bindOrRemove(
-            fragment.findPreference<Preference>(REMOVE_E2E_FILES_AND_KEYS_KEY),
+            fragment.findThemedPreference(REMOVE_E2E_FILES_AND_KEYS_KEY, viewThemeUtils),
             isDebugActionAvailable
         ) { showRemoveE2EKeysAndFilesDialog(category) }
 
         category.bindOrRemove(
-            fragment.findPreference<Preference>(RENEW_CERTIFICATE_KEY),
+            fragment.findThemedPreference(RENEW_CERTIFICATE_KEY, viewThemeUtils),
             isDebugActionAvailable,
             ::renewCertificate
         )?.let(::updateCertificateSummary)
@@ -100,7 +104,7 @@ class E2ESettingsCategory(
     }
 
     private fun setupMnemonicPreference(category: PreferenceCategory) {
-        val mnemonicPreference = fragment.findPreference<Preference>(MNEMONIC_KEY) ?: return
+        val mnemonicPreference = fragment.findThemedPreference(MNEMONIC_KEY, viewThemeUtils) ?: return
 
         if (readMnemonic().isEmpty()) {
             category.removePreference(mnemonicPreference)

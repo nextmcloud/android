@@ -27,6 +27,7 @@ import androidx.appcompat.app.ActionBar
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.res.ResourcesCompat
+import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.navigation.NavigationView
@@ -58,15 +59,24 @@ class FilesSpecificViewThemeUtils @Inject constructor(
     private val dynamicColor = MaterialDynamicColors()
 
     fun themePreferenceCategory(category: PreferenceCategory) {
-        withScheme(category.context) { scheme ->
-            val themedTitle = SpannableString(category.title).apply {
-                setSpan(ForegroundColorSpan(scheme.primary), 0, length, Spannable.SPAN_INCLUSIVE_INCLUSIVE)
-            }
-
-            category.title = null
-            category.title = themedTitle
-        }
+        val categoryTitle = category.title ?: return
+        category.title = buildThemedTitle(category.context, categoryTitle)
     }
+
+    fun themePreference(preference: Preference, title: String) {
+        preference.title = buildThemedTitle(preference.context, title)
+    }
+
+    private fun buildThemedTitle(context: Context, rawTitle: CharSequence): SpannableString =
+        SpannableString(rawTitle).apply {
+            setSpan(
+                ForegroundColorSpan(context.getColor(R.color.fontAppbar)),
+                0,
+                length,
+                Spannable.SPAN_INCLUSIVE_INCLUSIVE
+            )
+        }
+
 
     fun createAvatar(type: ShareType?, avatar: ImageView, context: Context) {
         fun createAvatarBase(@DrawableRes icon: Int, @Px padding: Int = AvatarPadding.SMALL) = avatar.apply {
