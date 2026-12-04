@@ -18,6 +18,7 @@ import com.nextcloud.client.network.ClientFactory
 import com.nextcloud.client.network.ConnectivityService
 import com.nextcloud.client.preferences.AppPreferences
 import com.nextcloud.repository.ClientRepository
+import com.nmc.android.marketTracking.TealiumSdkUtils
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.ArbitraryDataProvider
 import com.owncloud.android.ui.activity.settings.categories.AboutSettingsCategory
@@ -66,6 +67,12 @@ class SettingsFragment :
     private lateinit var appLockSettings: AppLockSettings
     private lateinit var e2eCategory: E2ESettingsCategory
     private lateinit var moreCategory: MoreSettingsCategory
+
+    override fun onStart() {
+        super.onStart()
+        // NMC: track screen view when activity is visible
+        TealiumSdkUtils.trackView(TealiumSdkUtils.SCREEN_VIEW_SETTINGS, preferences)
+    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences, rootKey)
