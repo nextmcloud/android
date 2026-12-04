@@ -389,6 +389,8 @@ class GalleryAdapter(
         storageManager: FileDataStorageManager,
         scope: FileListScope,
         mLimitToMimeType: String,
+        showOnlyFolder: Boolean,
+        hideEncryptedFolder: Boolean,
         onSwapped: () -> Unit
     ) = Unit
 
