@@ -28,6 +28,8 @@ import com.nextcloud.client.preferences.AppPreferencesImpl
 import com.nextcloud.utils.EditorUtils
 import com.nextcloud.utils.extensions.isNetworkAndServerAvailableSuspended
 import com.nextcloud.utils.extensions.isTemplateAvailable
+import com.nextcloud.utils.extensions.setVisibleIf
+import com.nmc.android.utils.ScanBotSdkUtils
 import com.owncloud.android.MainApp
 import com.nmc.android.marketTracking.TealiumSdkUtils
 import com.owncloud.android.R
@@ -69,6 +71,13 @@ class OCFileListBottomSheetDialog(
 
         if (!deviceInfo.hasCamera(context)) {
             binding.menuDirectCameraUpload.visibility = View.GONE
+            binding.menuScanDocument.visibility = View.GONE
+        }
+
+        // check if scanbot sdk license is valid or not
+        // hide the view if license is not valid
+        if (!ScanBotSdkUtils.isScanBotLicenseValid(fileActivity)) {
+            binding.menuScanDocument.visibility = View.GONE
         }
 
         setupClickListener()
@@ -223,6 +232,7 @@ class OCFileListBottomSheetDialog(
         menuEncryptedMkdir.setOnClickListenerAndDismiss { actions.createFolder(encrypted = true) }
         menuUploadFromApp.setOnClickListenerAndDismiss(actions::uploadFromApp)
         menuDirectCameraUpload.setOnClickListenerAndDismiss(actions::directCameraUpload)
+        menuScanDocument.setOnClickListenerAndDismiss(actions::scanDocument)
         menuUploadFiles.setOnClickListenerAndDismiss(actions::uploadFiles)
         // NMC region start
         menuNewDocument.setOnClickListenerAndDismiss(actions::newDocument)
