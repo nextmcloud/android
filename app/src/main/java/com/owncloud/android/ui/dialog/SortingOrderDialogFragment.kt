@@ -11,6 +11,7 @@ import android.os.Bundle
 import androidx.fragment.app.DialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nextcloud.client.di.Injectable
+import com.owncloud.android.R
 import com.owncloud.android.databinding.SortingOrderFragmentBinding
 import com.owncloud.android.utils.FileSortOrder
 import com.owncloud.android.utils.theme.ViewThemeUtils
@@ -45,13 +46,14 @@ class SortingOrderDialogFragment :
         )
 
         buttons.forEach { (button, sortOrder) ->
-            viewThemeUtils.material.colorMaterialButtonPrimaryBorderless(button)
+            // NMC Customization
+            button.setTextColor(resources.getColor(R.color.standard_grey, null))
+            button.setIconTintResource(R.color.standard_grey)
             button.setOnClickListener { onSortOrderChosen(sortOrder) }
         }
     }
 
     private fun setupCancelButton(binding: SortingOrderFragmentBinding) {
-        viewThemeUtils.material.colorMaterialButtonPrimaryTonal(binding.cancel)
         binding.cancel.setOnClickListener { dismiss() }
     }
 
