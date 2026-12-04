@@ -23,6 +23,8 @@ interface CommonFileListAdapterInterface {
         storageManager: FileDataStorageManager,
         scope: FileListScope,
         mLimitToMimeType: String,
+        showOnlyFolder: Boolean,
+        hideEncryptedFolder: Boolean,
         onSwapped: () -> Unit = {}
     )
 
