@@ -16,6 +16,7 @@ import com.nextcloud.client.account.User
 import com.nextcloud.client.network.ClientFactory
 import com.nextcloud.client.network.ConnectivityService
 import com.nextcloud.utils.SnackbarUtil
+import com.nmc.android.utils.DialogThemeUtils
 import com.owncloud.android.BuildConfig
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.ArbitraryDataProvider
@@ -144,7 +145,7 @@ class E2ESettingsCategory(
     }
 
     private fun showRemoveE2EDialog(category: PreferenceCategory) {
-        MaterialAlertDialogBuilder(activity, R.style.FallbackTheming_Dialog)
+        val builder = MaterialAlertDialogBuilder(activity, R.style.FallbackTheming_Dialog)
             .setTitle(R.string.prefs_e2e_mnemonic)
             .setMessage(R.string.remove_e2e_message)
             .setCancelable(true)
@@ -153,7 +154,9 @@ class E2ESettingsCategory(
                 removeE2E(category, REMOVE_E2E_KEY, MNEMONIC_KEY)
                 dialog.dismiss()
             }
-            .show()
+        // NMC customization: customize dialog bg color
+        DialogThemeUtils.colorMaterialAlertDialogBackground(activity, builder)
+        builder.show()
     }
 
     private fun showRemoveE2EKeysAndFilesDialog(category: PreferenceCategory) {
@@ -199,15 +202,17 @@ class E2ESettingsCategory(
     }
 
     private fun showMnemonicDialog(mnemonic: String) {
-        MaterialAlertDialogBuilder(activity, R.style.FallbackTheming_Dialog)
-            .setTitle(R.string.prefs_e2e_mnemonic)
+        val builder = MaterialAlertDialogBuilder(activity, R.style.FallbackTheming_Dialog)
+            .setTitle(R.string.dialog_e2e_mnemonic_title)
             .setMessage(mnemonic)
             .setPositiveButton(R.string.common_ok) { dialog, _ -> dialog.dismiss() }
             .setNegativeButton(R.string.common_cancel) { dialog, _ -> dialog.dismiss() }
             .setNeutralButton(R.string.common_copy) { _, _ ->
                 ClipboardUtil.copyToClipboard(activity, mnemonic, false)
             }
-            .show()
+        // NMC customization: customize dialog bg color
+        DialogThemeUtils.colorMaterialAlertDialogBackground(activity, builder)
+        builder.show()
     }
 
     private fun readMnemonic(): String =

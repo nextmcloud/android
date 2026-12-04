@@ -11,6 +11,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.nmc.android.utils.DialogThemeUtils
 import com.owncloud.android.R
 import com.owncloud.android.databinding.DialogStorageMigrationProgressBinding
 import com.owncloud.android.ui.dialog.extensions.themeButtons
@@ -31,7 +32,8 @@ class MigrationProgressDialog(activity: Activity, private val viewThemeUtils: Vi
             .setCancelable(false)
             .setPositiveButton(R.string.dialog_close) { dialog, _ -> dialog.dismiss() }
 
-        viewThemeUtils.dialog.colorMaterialAlertDialogBackground(activity, builder)
+        // NMC customization: customize dialog bg color
+        DialogThemeUtils.colorMaterialAlertDialogBackground(activity, builder)
         dialog = builder.create()
     }
 

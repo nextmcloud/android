@@ -20,13 +20,13 @@ import com.nextcloud.client.di.Injectable
 import com.nextcloud.client.preferences.AppPreferencesImpl
 import com.nextcloud.utils.HumanReadableFormatter
 import com.nmc.android.utils.CheckableThemeUtils
+import com.nmc.android.utils.DialogThemeUtils
 import com.owncloud.android.R
 import com.owncloud.android.databinding.DialogDataStorageLocationBinding
 import com.owncloud.android.datastorage.DataStorageProvider
 import com.owncloud.android.datastorage.StoragePoint
 import com.owncloud.android.datastorage.StoragePoint.PrivacyType
 import com.owncloud.android.datastorage.StoragePoint.StorageType
-import com.owncloud.android.ui.dialog.extensions.themeButtons
 import com.owncloud.android.utils.theme.ViewThemeUtils
 import java.io.File
 import javax.inject.Inject
@@ -77,7 +77,8 @@ class ChooseStorageLocationDialogFragment :
             .setView(binding.root)
             .setPositiveButton(R.string.common_ok) { _, _ -> notifyResult() }
 
-        viewThemeUtils.dialog.colorMaterialAlertDialogBackground(requireContext(), builder)
+        // NMC customization: customize dialog bg color
+        DialogThemeUtils.colorMaterialAlertDialogBackground(requireContext(), builder)
 
         return builder.create()
     }
@@ -85,7 +86,6 @@ class ChooseStorageLocationDialogFragment :
     override fun onStart() {
         super.onStart()
 
-        dialog?.themeButtons(viewThemeUtils)
         updatePositiveButton()
     }
 
