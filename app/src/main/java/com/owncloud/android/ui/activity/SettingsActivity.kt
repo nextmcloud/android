@@ -14,6 +14,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.nmc.android.ui.PrivacySettingsInterface
 import androidx.fragment.app.commit
 import com.nextcloud.client.di.Injectable
+import com.nmc.android.ui.PrivacySettingsInterfaceImpl
 import com.owncloud.android.R
 import com.owncloud.android.ui.activity.settings.SettingsFragment
 import com.owncloud.android.utils.theme.ViewThemeUtils
@@ -42,6 +43,9 @@ class SettingsActivity :
         super.onCreate(savedInstanceState)
 
         setupActionBar()
+
+        // NMC customization will be initialised in nmc/1878-privacy
+        privacySettingsInterface = PrivacySettingsInterfaceImpl()
 
         if (savedInstanceState == null) {
             supportFragmentManager.commit {
